@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест 8: Свидетельство с пояснениями</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-card { transition: all 0.2s ease; cursor: pointer; border: 2px solid #f3f4f6; }
+        .option-card:hover:not(.disabled) { transform: translateY(-2px); border-color: #3b82f6; background-color: #eff6ff; }
+        .correct { background-color: #d1fae5 !important; border-color: #10b981 !important; color: #065f46; }
+        .wrong { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b; }
+        .disabled { cursor: default; opacity: 0.8; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 md:p-8 font-sans">
+
+    <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-200">
+        <!-- Header -->
+        <div class="bg-indigo-700 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">УРОК 8: СВИДЕТЕЛЬСТВО</h1>
+            <p class="opacity-80">Проверка знаний и практическое задание</p>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="h-2 bg-gray-100">
+            <div id="progress" class="h-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div class="p-6 md:p-10">
+            <!-- Quiz Section -->
+            <div id="quiz-ui">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="q-count" class="text-sm font-bold text-indigo-600 uppercase tracking-wider">Вопрос 1 из 10</span>
+                </div>
+
+                <h2 id="question-text" class="text-xl md:text-2xl font-semibold text-gray-800 mb-8">Загрузка...</h2>
+
+                <div id="options-grid" class="grid gap-4"></div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="mt-8 hidden fade-in">
+                    <div id="feedback-box" class="p-4 rounded-xl border-l-4 mb-6">
+                        <p id="feedback-msg" class="text-sm md:text-base leading-relaxed"></p>
+                    </div>
+                    <button id="next-btn" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors shadow-lg">
+                        Следующий вопрос
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-ui" class="hidden fade-in space-y-8">
+                <div class="text-center">
+                    <div class="text-6xl mb-4">🙌</div>
+                    <h2 class="text-3xl font-bold text-gray-800">Тест завершен!</h2>
+                    <p id="final-score" class="text-xl text-gray-600 mt-2"></p>
+                </div>
+
+                <hr class="border-gray-100">
+
+                <!-- Practice Section -->
+                <div class="bg-indigo-50 rounded-2xl p-6 border border-indigo-100">
+                    <h3 class="text-xl font-bold text-indigo-800 mb-4 flex items-center">
+                        <span class="mr-2">📝</span> Практическое задание
+                    </h3>
+                    <p class="text-gray-700 mb-6 italic">Выберите один из вариантов и подготовьте ваше свидетельство для людей из вашего окружения:</p>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="font-bold text-indigo-600 mb-2">Вариант 1: Родственники</h4>
+                            <p class="text-sm text-gray-600">Подготовьте краткий рассказ (2-3 мин) о том, как Бог изменил ваш характер или отношение к семье. Сделайте акцент на переменах, которые они могут увидеть сами.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="font-bold text-indigo-600 mb-2">Вариант 2: Коллеги / Друзья</h4>
+                            <p class="text-sm text-gray-600">Подготовьте свидетельство через ответ на проблему. Расскажите, как вера помогла вам пройти через трудный период или дала мир в ситуации, которая обычно вызывает тревогу.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="location.reload()" class="w-full py-3 text-indigo-600 font-semibold hover:underline">
+                    Пройти тест заново
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "В чем заключается библейское значение слова «свидетель»?",
+                options: ["Тот, кто видел и передает истину", "Тот, кто просто ходит в церковь", "Тот, кто читает много лекций", "Тот, кто спорит с атеистами"],
+                correct: 0,
+                hint: "Свидетель (греч. 'martus') — это человек, который сообщает о том, что он лично видел, слышал и пережил. Это не теоретик, а очевидец силы Божьей."
+            },
+            {
+                q: "Какое главное условие силы для свидетельства согласно Деяниям 1:8?",
+                options: ["Заучивание текстов", "Принятие силы Святого Духа", "Ораторские курсы", "Хорошая одежда"],
+                correct: 1,
+                hint: "Иисус сказал: 'вы примете силу, когда сойдет на вас Дух Святый; и будете Мне свидетелями'. Без Духа свидетельство остается лишь человеческими словами."
+            },
+            {
+                q: "Что такое 'свидетельство жизнью'?",
+                options: ["Молчание о Боге", "Жизнь без ошибок", "Когда дела подтверждают слова", "Уход в монастырь"],
+                correct: 2,
+                hint: "Люди сначала смотрят на 'оригинал' (вашу жизнь), а потом слушают 'инструкцию' (вашу проповедь). Дела открывают двери для слов."
+            },
+            {
+                q: "Почему личный опыт (история) важнее споров?",
+                options: ["Его сложно оспорить", "Это проще запомнить", "Это экономит время", "Так написано в уставе"],
+                correct: 0,
+                hint: "Человек может спорить с доктринами, но он не может спорить с тем, что Бог реально сделал в вашей жизни. Личный опыт — самый убедительный аргумент."
+            },
+            {
+                q: "Как преодолеть страх перед свидетельством?",
+                options: ["Больше практиковаться", "Понять, что результат зависит от Бога", "Никогда не бояться", "Выпить успокоительное"],
+                correct: 1,
+                hint: "Страх уходит, когда мы осознаем: мы лишь 'почтальоны'. Мы доставляем весть, а за то, как ее примут, отвечает Господь и выбор человека."
+            },
+            {
+                q: "Что является главной целью свидетельства?",
+                options: ["Победа в споре", "Примирение человека с Богом", "Приглашение на праздник", "Сбор пожертвований"],
+                correct: 1,
+                hint: "Мы — посланники от имени Христова, и наша миссия — просить людей: 'примиритесь с Богом'. Все остальное — второстепенно."
+            },
+            {
+                q: "Какую роль играет молитва в свидетельстве?",
+                options: ["Никакую", "Вспомогательную", "Подготавливает почву сердца", "Это просто традиция"],
+                correct: 2,
+                hint: "Прежде чем говорить с человеком о Боге, нужно поговорить с Богом об этом человеке. Молитва открывает духовные двери."
+            },
+            {
+                q: "Что значит быть 'солью земли' в контексте урока?",
+                options: ["Быть горьким для грешников", "Предохранять мир от гниения и давать вкус", "Быть белым и чистым", "Растворяться в толпе"],
+                correct: 1,
+                hint: "Соль останавливает разложение и меняет вкус среды. Наше присутствие должно менять атмосферу в обществе в лучшую сторону."
+            },
+            {
+                q: "Нужно ли свидетельствовать тем, кто живет правильно?",
+                options: ["Нет, им и так хорошо", "Да, потому что спасение только во Христе", "Только если попросят", "Только по праздникам"],
+                correct: 1,
+                hint: "Мораль не спасает. Иисус пришел спасти погибшее, и каждый человек, независимо от его 'хорошего' поведения, нуждается в Искупителе."
+            },
+            {
+                q: "Кому мы должны свидетельствовать в первую очередь?",
+                options: ["Незнакомцам в интернете", "Тем, кто в других странах", "Ближнему окружению (семья, друзья)", "Политикам"],
+                correct: 2,
+                hint: "Библейский принцип: Иерусалим, Иудея, Самария и до края земли. Начинать нужно с тех, кто рядом с нами."
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let answered = false;
+
+        const qText = document.getElementById('question-text');
+        const grid = document.getElementById('options-grid');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackMsg = document.getElementById('feedback-msg');
+        const nextBtn = document.getElementById('next-btn');
+        const progress = document.getElementById('progress');
+        const qCount = document.getElementById('q-count');
+
+        function initQuiz() {
+            const data = quizData[currentIdx];
+            answered = false;
+            qCount.innerText = `Вопрос ${currentIdx + 1} из ${quizData.length}`;
+            qText.innerText = data.q;
+            grid.innerHTML = '';
+            feedbackArea.classList.add('hidden');
+            progress.style.width = `${(currentIdx / quizData.length) * 100}%`;
+
+            data.options.forEach((opt, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-card p-4 rounded-xl font-medium border-2';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(i, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectOption(idx, el) {
+            if (answered) return;
+            answered = true;
+            const data = quizData[currentIdx];
+            const isCorrect = idx === data.correct;
+
+            const cards = document.querySelectorAll('.option-card');
+            cards.forEach(c => c.classList.add('disabled'));
+
+            if (isCorrect) {
+                el.classList.add('correct');
+                feedbackBox.className = "p-4 rounded-xl border-l-4 mb-6 bg-green-50 border-green-500 text-green-800";
+                feedbackMsg.innerHTML = `<strong>Верно!</strong> ${data.hint}`;
+                score++;
+            } else {
+                el.classList.add('wrong');
+                cards[data.correct].classList.add('correct');
+                feedbackBox.className = "p-4 rounded-xl border-l-4 mb-6 bg-red-50 border-red-500 text-red-800";
+                feedbackMsg.innerHTML = `<strong>Не совсем так...</strong> ${data.hint}`;
+            }
+
+            feedbackArea.classList.remove('hidden');
+        }
+
+        nextBtn.onclick = () => {
+            currentIdx++;
+            if (currentIdx < quizData.length) {
+                initQuiz();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            document.getElementById('quiz-ui').classList.add('hidden');
+            document.getElementById('results-ui').classList.remove('hidden');
+            progress.style.width = '100%';
+            document.getElementById('final-score').innerText = `Вы ответили правильно на ${score} из ${quizData.length} вопросов.`;
+        }
+
+        initQuiz();
+    </script>
+</body>
+</html>
